@@ -1,18 +1,18 @@
 # Cinema Seat Booking System
 
-单厅、单场次的 C++11 影院订座课设。座位共 4 排，每排 8 个，编号为 A1 至 D8。
+单厅、单场次的 C++11 影院订座课设。座位共 4 排，每排 8 个，编号为 A1 至 D8。顾客可在一笔订单中选择多个座位，用同一个 Booking ID 查询或取消整单。
 
-**当前是可编译的项目骨架。** 头文件已定义接口，源文件中的 TODO 标出了分工。程序启动后直接退出，菜单与业务逻辑由三位成员实现。
+**当前是可编译的项目骨架。** 头文件已定义数据结构和函数接口。各个源文件用 TODO 标明了待实现的内容。主程序目前直接退出，菜单和业务测试尚未运行。
 
-## 从哪里开始
+## 三个开发阶段
 
-| 成员 | 先看这些接口 | 实现位置 | 负责内容 |
+| 阶段 | 先看这些接口 | 实现位置 | 交接前演示 |
 | --- | --- | --- | --- |
-| A | [Seat](include/Seat.h)、[CinemaHall](include/CinemaHall.h) | [Seat.cpp](src/Seat.cpp)、[CinemaHall.cpp](src/CinemaHall.cpp) | 座位状态、座号校验、座位图、预订与释放 |
-| B | [Customer](include/Customer.h)、[Booking](include/Booking.h)、[BookingSystem](include/BookingSystem.h) | [BookingSystem.cpp](src/BookingSystem.cpp) | 顾客校验、购票、取消与查询 |
-| C | [FileManager](include/FileManager.h) | [FileManager.cpp](src/FileManager.cpp)、[main.cpp](src/main.cpp) | 文件读写、菜单整合、边界测试与打包 |
+| A · 座位 | [Seat](include/Seat.h)、[CinemaHall](include/CinemaHall.h) | [Seat.cpp](src/Seat.cpp)、[CinemaHall.cpp](src/CinemaHall.cpp) | 查看座位图，预订和释放 D8，检查余座数 |
+| B · 订单 | [Customer](include/Customer.h)、[Booking](include/Booking.h)、[BookingSystem](include/BookingSystem.h) | [BookingSystem.cpp](src/BookingSystem.cpp) | 一次预订 A1、B3、D8，按订单号查询和取消，核对订单数与座位数 |
+| C · 存档与交付 | [FileManager](include/FileManager.h) | [FileManager.cpp](src/FileManager.cpp)、[main.cpp](src/main.cpp) | 保存后重启并载入，核对订单、座位和下一个编号，完成测试和打包 |
 
-先按头文件里的签名在各自的 `.cpp` 里定义函数。三人共同确认接口修改后再合并。接入主菜单前，先补齐要调用的构造函数和成员函数，否则链接时会找不到定义。
+三人依次接手 [main.cpp](src/main.cpp)。A 可直接用 `CinemaHall` 演示座位操作。B 接入 `BookingSystem` 后，所有修改座位的菜单操作都经过订单系统，以免漏记订单。C 接入读写和输入检查。各阶段只调用已经实现的函数，避免链接时找不到定义。
 
 ## 编译和运行
 
@@ -34,7 +34,7 @@ g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/main.cpp src/Seat.cpp src/C
 
 ```text
 1. View Seat Map
-2. Book Seat
+2. Book Seat(s)
 3. Cancel Booking
 4. Search Booking
 5. Save Data
@@ -44,6 +44,6 @@ g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/main.cpp src/Seat.cpp src/C
 
 ## 协作约定
 
-- [类职责和数据约定](docs/class_design.md) 说明座位状态、订单查询与存档格式。请只用虚构顾客信息。
-- 在 [测试用例](tests/test_cases.md) 中先写预期结果，程序实现后再填写 [实际测试结果](tests/test_results.md)。
+- [类职责和数据约定](docs/class_design.md) 说明订单编号、整单预订和 TXT 存档格式。请只用虚构顾客信息。
+- [测试用例](tests/test_cases.md) 已列出七个建议场景。程序实现后，补充具体输入并填写 [实际测试结果](tests/test_results.md)。
 - 每位成员在 [协助记录](docs/AI_usage.md) 中记录实际采用的建议、自己完成的内容和验证过程。

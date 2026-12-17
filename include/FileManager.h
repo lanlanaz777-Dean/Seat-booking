@@ -6,10 +6,10 @@
 
 class FileManager {
 public:
-    // 每行一份有效订单，格式为 seatId|name|phone，无表头。
+    // 保存所有订单，每行 bookingId|name|phone|seatIds|status，座号用逗号分隔。
     static bool saveData(const BookingSystem& system, const std::string& filename);
 
-    // 成功后替换全部订单。文件打不开、格式错误或座号重复时保留原系统。
+    // 解析全部记录后调用 restoreBookings()。读取或校验失败时保留原系统。
     static bool loadData(BookingSystem& system, const std::string& filename);
 };
 

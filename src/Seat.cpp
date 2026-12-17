@@ -1,4 +1,4 @@
 #include "Seat.h"
 
-// TODO(A) 实现 Seat 的构造、占用判断、预订、取消和订单读取。
-// 座位状态只取决于 currentBooking.seatId 是否为空。
+// TODO(A) 实现两种构造函数、座号读取和占用判断。
+// TODO(A) 实现单个座位的 reserve() 和 release()，保持座号不变。

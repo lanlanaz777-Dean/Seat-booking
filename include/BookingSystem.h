@@ -10,22 +10,32 @@
 class BookingSystem {
 private:
     CinemaHall hall;
+    std::vector<Booking> bookings;  // 包括已取消的订单
+    int nextBookingId = 1;
 
-    // 姓名和电话不能为空，字段中不能有文件分隔符 | 或换行符。
-    bool isValidCustomer(const Customer& customer) const;
+    std::string generateBookingId();
 
 public:
     BookingSystem();
 
     void viewSeatMap() const;
 
-    // 交互订座和文件载入共用同一套校验。操作失败时保持原状态。
-    bool bookSeat(const Booking& booking);
-    bool cancelBooking(const std::string& seatId);
+    // 成功时写回新订单号。任一座位无效、重复或已占用时整单失败，
+    // 不改变座位、订单、下一个编号和输出参数。
+    bool bookSeats(const Customer& customer,
+                   const std::vector<std::string>& seatIds,
+                   std::string& bookingId);
 
-    // 按座号查找，失败时不改写 result。
-    bool searchBooking(const std::string& seatId, Booking& result) const;
+    // 仅可取消有效订单，释放该单全部座位并保留记录。
+    bool cancelBooking(const std::string& bookingId);
+
+    // 可查询已取消的订单。未找到时不改写 result。
+    bool searchBooking(const std::string& bookingId, Booking& result) const;
+    int getActiveBookingCount() const;
     std::vector<Booking> getAllBookings() const;
+
+    // 保留原订单号，只用有效订单恢复占座。恢复失败时系统不变。
+    bool restoreBookings(const std::vector<Booking>& records);
 };
 
 #endif

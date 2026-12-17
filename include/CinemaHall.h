@@ -2,7 +2,6 @@
 #define SEATBOOKING_CINEMAHALL_H
 
 #include <string>
-#include <vector>
 #include "Seat.h"
 
 class CinemaHall {
@@ -20,15 +19,13 @@ public:
     void displaySeatMap() const;
     bool isValidSeat(const std::string& seatId) const;
     bool isAvailable(const std::string& seatId) const;  // 无效座号返回 false
+
+    // 仅操作一个座位，失败时保持原状态。
+    bool reserveSeat(const std::string& seatId);
+    bool releaseSeat(const std::string& seatId);
+
     int getAvailableCount() const;
-
-    // 由 booking.seatId 定位座位。操作失败时保留原状态。
-    bool reserveSeat(const Booking& booking);
-    bool cancelSeat(const std::string& seatId);
-
-    // 仅在找到有效订单时写入 result。
-    bool findBooking(const std::string& seatId, Booking& result) const;
-    std::vector<Booking> getAllBookings() const;  // 按行、列顺序返回有效订单
+    int getBookedCount() const;
 };
 
 #endif

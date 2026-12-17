@@ -1,23 +1,23 @@
 #ifndef SEATBOOKING_SEAT_H
 #define SEATBOOKING_SEAT_H
 
-#include "Booking.h"
+#include <string>
 
 class Seat {
 private:
-    Booking currentBooking;
+    std::string seatId;
+    bool booked = false;
 
 public:
     Seat();
+    explicit Seat(const std::string& id);
 
+    std::string getSeatId() const;
     bool isBooked() const;
 
-    // 空订单、重复预订或取消空座时返回 false，原订单保持不变。
-    bool reserve(const Booking& booking);
-    bool cancel();
-
-    // 返回当前订单的只读引用，空座的订单没有座位号。
-    const Booking& getBooking() const;
+    // 重复预订或释放空座时返回 false，座位状态不变。
+    bool reserve();
+    bool release();
 };
 
 #endif
