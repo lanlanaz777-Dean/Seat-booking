@@ -1,0 +1,6 @@
+/SeatBooking.exe
+/build/
+*.o
+*.obj
+/.vs/
+/.idea/
