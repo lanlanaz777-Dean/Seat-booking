@@ -1,4 +1,37 @@
 #include "Seat.h"
 
-// TODO(A) 实现两种构造函数、座号读取和占用判断。
-// TODO(A) 实现单个座位的 reserve() 和 release()，保持座号不变。
+Seat::Seat() {
+    seatId = "";
+    booked = false;
+}
+
+Seat::Seat(const std::string& id) {
+    seatId = id;
+    booked = false;
+}
+
+std::string Seat::getSeatId() const {
+    return seatId;
+}
+
+bool Seat::isBooked() const {
+    return booked;
+}
+
+bool Seat::reserve() {
+    if (booked) {
+        return false;
+    }
+
+    booked = true;
+    return true;
+}
+
+bool Seat::release() {
+    if (!booked) {
+        return false;
+    }
+
+    booked = false;
+    return true;
+}
