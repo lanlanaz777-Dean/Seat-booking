@@ -8,7 +8,7 @@
 
 | 阶段 | 状态 | 接口与实现 | 阶段演示 |
 | --- | --- | --- | --- |
-| A · 座位 | 已完成 | [Seat](include/Seat.h)、[CinemaHall](include/CinemaHall.h) / [Seat.cpp](src/Seat.cpp)、[CinemaHall.cpp](src/CinemaHall.cpp) | 查看座位图，预订和释放 D8，检查余座数 |
+| [A · 座位](#a-阶段座位管理) | 已完成 | [Seat](include/Seat.h)、[CinemaHall](include/CinemaHall.h) / [Seat.cpp](src/Seat.cpp)、[CinemaHall.cpp](src/CinemaHall.cpp) | [演示 D8 的预订、冲突和释放](#座位演示)，核对座位图与余座数 |
 | B · 订单 | 已完成 | [Customer](include/Customer.h)、[Booking](include/Booking.h)、[BookingSystem](include/BookingSystem.h) / [BookingSystem.cpp](src/BookingSystem.cpp) | 一次预订 A1、B3、D8，按订单号查询和取消，核对订单数与座位数 |
 | C · 存档与交付 | 已完成 | [FileManager](include/FileManager.h) / [FileManager.cpp](src/FileManager.cpp)、[main.cpp](src/main.cpp) | 保存后重启并载入，核对订单、座位和下一个编号，完成测试与交付文档 |
 
@@ -62,7 +62,7 @@ B002|Bob Li|00000000002|A1,B3|ACTIVE
 
 | 文件 | 职责 |
 | --- | --- |
-| `src/main.cpp` | 程序入口、菜单循环、输入读取和 6 个菜单处理函数 |
+| `src/main.cpp` | 程序入口、菜单循环和输入读取。选项 1 直接调用 `viewSeatMap()`，选项 2 至 6 分别调用五个处理函数。 |
 | `include/Seat.h`、`src/Seat.cpp` | 单个座位的编号与空闲/已订状态；`reserve()`、`release()` |
 | `include/CinemaHall.h`、`src/CinemaHall.cpp` | 持有 4×8 个座位；座号解析、座位图显示、按座号预订/释放、余座统计 |
 | `include/Customer.h`、`include/Booking.h` | 顾客信息（姓名、电话）和订单记录（订单号、座位列表、状态） |
@@ -152,7 +152,147 @@ procedure main:
     until exit
 ```
 
-**预订（先检查整单，再修改状态）：**
+#### A 阶段座位管理
+
+**单个座位** · [Seat.cpp](src/Seat.cpp)
+
+`isBooked()` 回答“现在有人订这个座位吗”，`reserve()` 和 `release()` 的返回值回答“这次操作成功了吗”。例如释放成功时，`release()` 返回 `true`，此时 `isBooked()` 返回 `false`。
+
+```text
+constructor Seat():
+    seatId ← ""
+    booked ← false
+
+constructor Seat(id):
+    seatId ← id
+    booked ← false
+
+procedure Seat.getSeatId():
+    return seatId
+
+procedure Seat.isBooked():
+    return booked
+
+procedure Seat.reserve():
+    if booked: return false
+    booked ← true
+    return true
+
+procedure Seat.release():
+    if not booked: return false
+    booked ← false
+    return true
+```
+
+**初始化和座号转换** · [CinemaHall.cpp](src/CinemaHall.cpp)
+
+放映厅持有 `seats[4][8]`。数组元素先调用默认构造函数，再由双重循环分配编号。生成座号与解析座号互为逆操作，例如 `[3][7]` 生成 `D8`，解析时用 `'D' - 'A'` 得到 3，用 `'8' - '1'` 得到 7。
+
+```text
+constructor CinemaHall():
+    for row from 0 to ROWS - 1:
+        for col from 0 to COLS - 1:
+            id ← concatenate(char('A' + row), char('1' + col))
+            seats[row][col] ← Seat(id)
+
+procedure CinemaHall.parseSeatId(id, out row, out col):
+    if length(id) != 2: return false
+    r ← id[0] - 'A'
+    c ← id[1] - '1'
+    if r < 0 or r >= ROWS or c < 0 or c >= COLS: return false
+    row ← r
+    col ← c
+    return true
+```
+
+**检查、预订和释放单座**
+
+先验证座号，再访问数组。`D8` 被占用时仍是合法座号，`isValidSeat("D8")` 返回 `true`，`isAvailable("D8")` 返回 `false`。输入 `D9` 时两个函数都返回 `false`。
+
+```text
+procedure CinemaHall.isValidSeat(id):
+    return parseSeatId(id, out row, out col)
+
+procedure CinemaHall.isAvailable(id):
+    if not parseSeatId(id, out row, out col): return false
+    return not seats[row][col].isBooked()
+
+procedure CinemaHall.reserveSeat(id):
+    if not parseSeatId(id, out row, out col): return false
+    return seats[row][col].reserve()
+
+procedure CinemaHall.releaseSeat(id):
+    if not parseSeatId(id, out row, out col): return false
+    return seats[row][col].release()
+```
+
+**座位图和统计**
+
+座位图和计数都读取同一组座位对象。每次显示时，空闲数与已订数之和为 32。一笔订单可以占用多个座位，有效订单数由 `BookingSystem` 另行统计。
+
+```text
+procedure CinemaHall.getAvailableCount():
+    count ← 0
+    for each seat in seats:
+        if not seat.isBooked(): count ← count + 1
+    return count
+
+procedure CinemaHall.getBookedCount():
+    return ROWS × COLS - getAvailableCount()
+
+procedure CinemaHall.displaySeatMap():
+    print "SCREEN" and column numbers 1 to COLS
+    for row from 0 to ROWS - 1:
+        print char('A' + row)
+        for col from 0 to COLS - 1:
+            if seats[row][col].isBooked(): print "X"
+            else: print "O"
+        start a new line
+    print the legend, getAvailableCount() and getBookedCount()
+```
+
+<details>
+<summary>A 阶段的单座菜单与最终版的区别</summary>
+
+[第一阶段的 main.cpp](https://github.com/lanlanaz777-Dean/Seat-booking/blob/4861eda3854ab8a7b48a7fafcee3a26229f8f7fb/src/main.cpp) 在循环外创建一个放映厅，使连续操作共享同一份座位状态。选项 3 直接按座号释放。最终版的选项 3 接收订单号，由订单系统逐座释放并更新订单状态。
+
+```text
+procedure displayMenu():
+    print "1 View Seat Map", "2 Reserve Seat", "3 Release Seat", "0 Exit"
+
+procedure main (stage A):
+    hall ← CinemaHall()
+    loop:
+        displayMenu()
+        if not readLine(choice) or choice == "0": break
+        if choice == "1":
+            hall.displaySeatMap()
+            continue
+        if choice not in {"2", "3"}: report invalid choice and continue
+        if not readLine(seatId): break
+        if not hall.isValidSeat(seatId): report invalid seat and continue
+        if choice == "2": report the result of hall.reserveSeat(seatId)
+        else: report the result of hall.releaseSeat(seatId)
+```
+
+</details>
+
+#### 座位演示
+
+启动最终版，不载入存档。两次预订分别用虚构姓名 `Alice` 和 `Bob`，电话留空。每步操作后选 `1` 看座位图。
+
+| 操作 | A1 | D8 | 空闲 / 已订 | 有效订单 |
+| --- | --- | --- | --- | --- |
+| 启动后查看座位图 | O | O | 32 / 0 | 0 |
+| 选 2，预订 `D8`，获得 `B001` | O | X | 31 / 1 | 1 |
+| 选 2，输入 `A1 D8`，整单被拒绝 | O | X | 31 / 1 | 1 |
+| 选 3，输入 `B001` 取消订单 | O | O | 32 / 0 | 0 |
+
+第三步中，`BookingSystem::applyBooking` 先检查整组座号。它发现 D8 已被占用，尚未对 A1 调用 `reserveSeat()`，所以 A1 仍然空闲。最后可选 `4` 查询 `B001`，确认状态为 `CANCELLED`。[座位模块说明](docs/class_design.md) 解释了两个类如何分工及友元声明的作用。
+
+#### 订单与存档
+
+**预订前校验整单**
 
 ```text
 procedure BookingSystem.bookSeats(customer, requestedSeats, out bookingId):
@@ -185,8 +325,8 @@ procedure applyBooking(targetHall, booking):
 
     seen ← 4×8 array of false
     for seatId in booking.seatIds:
-        (row, col) ← parseSeatId(seatId)
-        if invalid: throw "Invalid seat: ..."
+        if not targetHall.parseSeatId(seatId, out row, out col):
+            throw "Invalid seat: ..."
         if seen[row][col]: throw "Duplicate seat: ..."
         if booking.active and targetHall.seats[row][col].isBooked():
             throw "Seat ... is already booked."
@@ -199,7 +339,7 @@ procedure applyBooking(targetHall, booking):
     // booking.active == false 时只保留历史记录，不重新占座
 ```
 
-**取消、查询和座位最底层操作：**
+**取消和查询订单**
 
 ```text
 procedure BookingSystem.cancelBooking(bookingId):
@@ -217,19 +357,9 @@ procedure BookingSystem.searchBooking(bookingId, out result):
             result ← booking
             return true
     return false                             // 不改写 result
-
-procedure Seat.reserve():
-    if booked: return false
-    booked ← true
-    return true
-
-procedure Seat.release():
-    if not booked: return false
-    booked ← false
-    return true
 ```
 
-**保存、载入与整文件校验：**
+**保存、载入与整文件校验**
 
 ```text
 procedure FileManager.saveData(system, filename):
