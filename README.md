@@ -443,3 +443,160 @@ procedure BookingSystem.restoreBookings(records):
 
 - 类职责、订单和存档格式以 [类职责和数据约定](docs/class_design.md) 为准。请只使用虚构顾客信息。
 - 每位成员在 [协助记录](docs/AI_usage.md) 中记录实际采用的建议、自己完成的内容和验证过程。
+
+## 个人手写伪代码（按 A / B / C 分工）
+
+这一节给出三个人各自负责部分的精简伪代码，适合作为“个人一页”材料的底稿。上面 [代码逻辑结构与伪代码](#代码逻辑结构与伪代码) 是完整的项目运行说明；本节三段可以分别手写，不必照抄完整 C++ 代码。最终提交请由本人用自己的话手写。若个人页空间有限，可优先保留每人的核心函数，辅助 getter 和简单统计函数用一行概括。
+
+### 成员 A：座位与放映厅
+
+负责 [Seat](src/Seat.cpp) 和 [CinemaHall](src/CinemaHall.cpp)：单个座位的状态、32 个座位的初始化、座号解析、座位图、单座预订/释放和座位统计。
+
+```text
+Seat:
+    Seat(id = ""): seatId ← id; booked ← false
+    getSeatId(): return seatId
+    isBooked(): return booked
+    reserve(): if booked return false; booked ← true; return true
+    release(): if not booked return false; booked ← false; return true
+
+CinemaHall: seats[4][8]
+
+    CinemaHall():
+        for row = 0..3:
+            for col = 0..7:
+                seats[row][col] ← Seat(char('A'+row) + char('1'+col))
+
+    parseSeatId(id, out row, out col):
+        if length(id) != 2: return false
+        r ← id[0] - 'A'; c ← id[1] - '1'
+        if r < 0 or r >= 4 or c < 0 or c >= 8: return false
+        row ← r; col ← c
+        return true
+
+    isValidSeat(id): return parseSeatId(id, row, col)
+
+    isAvailable(id):
+        if not parseSeatId(id, row, col): return false
+        return not seats[row][col].isBooked()
+
+    reserveSeat(id):
+        if not parseSeatId(id, row, col): return false
+        return seats[row][col].reserve()
+
+    releaseSeat(id):
+        if not parseSeatId(id, row, col): return false
+        return seats[row][col].release()
+
+    getAvailableCount():
+        count ← 0
+        for every seat: if not seat.isBooked(): count ← count + 1
+        return count
+
+    getBookedCount(): return 32 - getAvailableCount()
+
+    displaySeatMap():
+        print SCREEN and columns 1..8
+        for row 0..3:
+            print row label; for col 0..7: print X if booked else O
+        print legend and counts
+```
+
+最终菜单 1 的入口是 `BookingSystem::viewSeatMap()`：它调用 `CinemaHall::displaySeatMap()`，再打印有效订单数。
+
+### 成员 B：订单业务
+
+负责 [Customer](include/Customer.h)、[Booking](include/Booking.h) 和 [BookingSystem](src/BookingSystem.cpp)：多座订单、订单号、整单校验、查询、取消、统计，以及恢复订单接口。
+
+`Customer` 保存 `name` 和 `phone`；`Booking` 保存 `bookingId`、`customer`、`seatIds` 和 `active`。
+
+```text
+BookingSystem: hall, bookings[], nextBookingId = 1
+
+generateBookingId(n): return "B" + zero-padded 3-digit n
+viewSeatMap(): hall.displaySeatMap(); print active count
+getActiveBookingCount(): count bookings with active == true
+getAllBookings(): return all bookings, including cancelled
+
+applyBooking(targetHall, b):           // check the whole order before reserving
+    if name has no non-space word, name/phone has '|' or newline, or seats empty: fail
+    seen[4][8] ← false
+    for seatId in b.seatIds:
+        if parseSeatId(seatId) invalid or seen[row][col]: fail
+        if b.active and targetHall.seats[row][col].isBooked(): fail
+        seen[row][col] ← true
+    if b.active:
+        for seatId in b.seatIds: targetHall.reserveSeat(seatId)
+    return true
+
+bookSeats(customer, seatIds, out bookingId):
+    if nextBookingId == 0: return false
+    b ← Booking(generateBookingId(nextBookingId), customer, seatIds, true)
+    if applyBooking(hall, b) fails: print reason; return false
+    bookings.push_back(b)
+    bookingId ← b.bookingId
+    nextBookingId ← nextBookingId + 1
+    return true
+
+cancelBooking(bookingId):
+    find active b with b.bookingId == bookingId; if none return false
+    for seatId in b.seatIds: hall.releaseSeat(seatId)
+    b.active ← false
+    return true
+
+searchBooking(bookingId, out result):
+    find b with b.bookingId == bookingId (active or cancelled)
+    if none return false
+    result ← b
+    return true
+
+restoreBookings(records):
+    temp ← CinemaHall(); usedNumbers ← {}; largest ← 0
+    for b in records:
+        parse b.bookingId as "B" + number
+        if number == 0 or b.bookingId != generateBookingId(number)
+           or number in usedNumbers: return false
+        usedNumbers.add(number)
+        if applyBooking(temp, b) fails: return false
+        largest ← max(largest, number)
+    bookings ← records; hall ← temp; nextBookingId ← largest + 1
+    return true
+
+menu 2–4: read input → bookSeats / cancelBooking / searchBooking → print result
+```
+
+`applyBooking` 是预订和恢复订单共用的整单校验逻辑；`bookSeats` 失败时不会消耗订单号。
+
+### 成员 C：存档、载入与最终菜单
+
+负责 [FileManager](src/FileManager.cpp) 和 [main.cpp](src/main.cpp) 的存档接入：TXT 读写、文件格式检查、菜单 5–6、错误提示、最终测试与交付文档。
+
+```text
+DATA_FILE ← "data/bookings.txt"
+
+saveData(system, filename):
+    records ← system.getAllBookings()
+    if id/name/seats empty, or id/name/phone contains '|' or newline: return false
+    if open(filename, write/truncate) fails: return false
+    for b in records:
+        write b.bookingId|b.name|b.phone|join(b.seatIds,",")|(ACTIVE/CANCELLED)
+    flush/close; return stream good
+
+loadData(system, filename):
+    if open(filename, read) fails: return false
+    records ← []
+    for each line:
+        strip trailing '\r'
+        fields ← split(line, "|"); require exactly 5
+        require fields[0] nonempty and fields[4] in {ACTIVE, CANCELLED}
+        seats ← split(fields[3], ","); require nonempty and no empty entry
+        records.add(Booking(fields[0], fields[1], fields[2], seats,
+                            active = (fields[4] == "ACTIVE")))
+    if read error: return false
+    return system.restoreBookings(records)    // failure keeps current state
+
+menu 5: saveData(system, DATA_FILE); print success or failure
+menu 6: loadData(system, DATA_FILE); print success or "failed, state unchanged"
+```
+
+解析辅助函数 `parseSeatIds` 负责按逗号拆分并拒绝空座号；`parseRecord` 负责检查 5 个字段和 `ACTIVE/CANCELLED` 状态；`hasInvalidFieldChars` 负责拒绝字段中的 `|` 和换行符。保存会写入已取消订单，载入失败则不改动当前内存状态。
