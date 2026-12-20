@@ -17,17 +17,3 @@ Codex 在 Windows 上使用 g++ 16.1.0 的 C++11 模式逐个检查了六个头�
 | C | 存档与整合 · `FileManager`、菜单 5–6、`README` | DeepSeek Harness | 实现 TXT 读写、文件校验和菜单接入，执行综合测试并整理文档 | 保存有效及已取消订单，重启后恢复订单与座位，处理文件异常，汇总编译和测试步骤 | T06–T07 通过。重启载入后新单为 B003，载入冲突文件时原订单和座位状态不变。 |
 
 详见[测试结果](../tests/test_results.md)。最终版本使用 Windows g++ 16.2.0 和 C++11，在默认构建和关闭断言的构建下均通过了 14 项检查。
-
-## A 阶段与接口调整明细
-
-| 成员 | 任务或文件 | 工具、协助者或来源 | 采用了哪些内容 | 自己完成的部分 | 如何验证及结果 |
-| --- | --- | --- | --- | --- | --- |
-| A | [Seat.cpp](../src/Seat.cpp)、[CinemaHall.cpp](../src/CinemaHall.cpp) | OpenAI Codex | 协助设计类结构、生成成员函数初始代码、解释构造函数及引用传参、检查边界条件 | 确定 4 排 8 列的座位布局、字符运算生成座号的方式，以及 `isValidSeat()` 的座号范围、`getAvailableCount()` 的统计需求和 `displaySeatMap()` 的显示布局 | 使用 Windows g++ 和 C++11，在 Codex 协助下验证 32 个座位、重复预订、重复释放、非法输入和余座统计，全部通过 |
-| A | [第一阶段 main.cpp](https://github.com/lanlanaz777-Dean/Seat-booking/blob/4861eda3854ab8a7b48a7fafcee3a26229f8f7fb/src/main.cpp) | OpenAI Codex | 协助实现菜单循环、输入处理、函数调用及程序调试 | 确定基础菜单结构、用户操作流程及座位图展示效果 | 验证预订和释放 B3，剩余座位依次为 32、31、32，结果符合预期 |
-| B 阶段对 A 接口的调整 | [CinemaHall.h](../include/CinemaHall.h) | OpenAI Codex | 添加 `friend class BookingSystem`，允许订单层复用座号解析和占用检查 | 此项变更随 B 阶段提交 `8bb62fc` 引入 | Codex 验证了全部 32 个座位及非法输入 |
-
-## A 模块接入最终版后的复核
-
-Codex 协助整理了[座位伪代码与演示](../README.md#a-阶段座位管理)、[座位模块说明](class_design.md)和测试记录。
-
-Codex 在独立临时目录中编译并运行 `1a86093` 的源码，按 [D8 演示步骤](../README.md#座位演示) 检查座位状态。预订 D8 得到 B001。再次选择 A1 和 D8 时整单被拒绝，A1 仍空闲，余座保持 31。取消 B001 后余座恢复为 32，查询原单得到 CANCELLED。随后单订 A1 得到 B002，确认失败的预订没有占用编号。
