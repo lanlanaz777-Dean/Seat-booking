@@ -12,6 +12,6 @@ Codex 在 Windows 上使用 g++ 16.1.0 的 C++11 模式逐个检查了六个头�
 
 | 成员 | 任务或文件 | 工具、协助者或来源 | 采用了哪些内容 | 自己完成的部分 | 如何验证及结果 |
 | --- | --- | --- | --- | --- | --- |
-| A | | | | | |
-| B | | | | | |
+| A 模块后续调整 | CinemaHall.h | OpenAI Codex | 添加 BookingSystem 友元声明 | A 原实现的个人贡献由本人填写 | Codex 验证了全部 32 个座位及非法输入 |
+| B | BookingSystem、main.cpp 的订单操作及测试 | OpenAI Codex | 生成订单管理、异常处理和菜单代码，执行编译和测试，整理测试记录 | 明确成员 B 的任务范围，个人编写或复核内容由本人据实补充 | Codex 用 Windows g++ 16.2.0 验证了菜单和内存恢复接口，见 tests/test_results.md |
 | C | | | | | |

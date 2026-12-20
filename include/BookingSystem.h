@@ -11,9 +11,10 @@ class BookingSystem {
 private:
     CinemaHall hall;
     std::vector<Booking> bookings;  // 包括已取消的订单
-    int nextBookingId = 1;
+    unsigned int nextBookingId = 1;
 
-    std::string generateBookingId();
+    std::string generateBookingId(unsigned int number) const;
+    static void applyBooking(CinemaHall& hall, const Booking& booking);
 
 public:
     BookingSystem();
@@ -21,7 +22,7 @@ public:
     void viewSeatMap() const;
 
     // 成功时写回新订单号。任一座位无效、重复或已占用时整单失败，
-    // 不改变座位、订单、下一个编号和输出参数。
+    // 返回 false，不改变座位、订单、下一个编号和 bookingId。
     bool bookSeats(const Customer& customer,
                    const std::vector<std::string>& seatIds,
                    std::string& bookingId);

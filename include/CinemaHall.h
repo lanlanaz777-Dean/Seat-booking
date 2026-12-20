@@ -10,6 +10,9 @@ private:
     static const int COLS = 8;
     Seat seats[ROWS][COLS];
 
+    // 订单校验复用放映厅的尺寸和座号解析规则。
+    friend class BookingSystem;
+
     // 只接受 A1 至 D8，成功后写入从 0 开始的下标。
     bool parseSeatId(const std::string& seatId, int& row, int& col) const;
 
