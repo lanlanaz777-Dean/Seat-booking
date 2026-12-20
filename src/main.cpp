@@ -5,9 +5,25 @@
 #include "BookingSystem.h"
 #include "FileManager.h"
 
-// TODO(C) 整合存档操作和最终菜单。
-void handleSaveData(const BookingSystem& system);
-void handleLoadData(BookingSystem& system);
+namespace {
+const char* const DATA_FILE = "data/bookings.txt";
+}
+
+void handleSaveData(const BookingSystem& system) {
+    if (FileManager::saveData(system, DATA_FILE)) {
+        std::cout << "Data saved to " << DATA_FILE << ".\n";
+    } else {
+        std::cout << "Failed to save data to " << DATA_FILE << ".\n";
+    }
+}
+
+void handleLoadData(BookingSystem& system) {
+    if (FileManager::loadData(system, DATA_FILE)) {
+        std::cout << "Data loaded from " << DATA_FILE << ".\n";
+    } else {
+        std::cout << "Failed to load data. Current data unchanged.\n";
+    }
+}
 
 void handleBookSeats(BookingSystem& system) {
     Customer customer;
@@ -71,6 +87,8 @@ void displayMenu() {
     std::cout << "2. Book Seat(s)\n";
     std::cout << "3. Cancel Booking\n";
     std::cout << "4. Search Booking\n";
+    std::cout << "5. Save Data\n";
+    std::cout << "6. Load Data\n";
     std::cout << "0. Exit\n";
     std::cout << "Enter your choice: ";
 }
@@ -93,6 +111,10 @@ int main() {
             handleCancelBooking(system);
         } else if (choice == "4") {
             handleSearchBooking(system);
+        } else if (choice == "5") {
+            handleSaveData(system);
+        } else if (choice == "6") {
+            handleLoadData(system);
         } else {
             std::cout << "Invalid choice.\n";
         }

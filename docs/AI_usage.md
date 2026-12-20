@@ -14,4 +14,4 @@ Codex 在 Windows 上使用 g++ 16.1.0 的 C++11 模式逐个检查了六个头�
 | --- | --- | --- | --- | --- | --- |
 | A 模块后续调整 | CinemaHall.h | OpenAI Codex | 添加 BookingSystem 友元声明 | A 原实现的个人贡献由本人填写 | Codex 验证了全部 32 个座位及非法输入 |
 | B | BookingSystem、main.cpp 的订单操作及测试 | OpenAI Codex | 生成订单管理、异常处理和菜单代码，执行编译和测试，整理测试记录 | 明确成员 B 的任务范围，个人编写或复核内容由本人据实补充 | Codex 用 Windows g++ 16.2.0 验证了菜单和内存恢复接口，见 tests/test_results.md |
-| C | | | | | |
+| C | FileManager、菜单 5/6、测试结果与 README | DeepSeek Harness（AI 编程助手） | 协助解读项目要求，实现 FileManager 的 TXT 读取、写入和整文件校验，接入菜单 5、6，执行 T01–T07 和文件异常测试，整理 README 与测试结果 | 待成员 C 补填：本人编写、复核或确认的部分 | DeepSeek Harness 使用 Windows g++ 16.2.0 的 C++11 模式完成默认构建和 `-DNDEBUG` 构建，14 项检查全部通过；见 tests/test_results.md |
